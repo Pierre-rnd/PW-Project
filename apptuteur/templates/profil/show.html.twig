@@ -6,7 +6,9 @@
     <h1>Profil de {{ profil.pseudo ?? 'membre' }}</h1>
 
     {% include 'profil/_carte.html.twig' with {profil: profil} %}
-
+    {% if moi and moi.id != profil.id %}
+        {% include 'profil/_bouton_coeur.html.twig' with {profil: profil} %}
+    {% endif %}
     <h2>Description</h2>
     <p>{{ profil.description ?? 'Aucune description.' }}</p>
 
