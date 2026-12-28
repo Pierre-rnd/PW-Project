@@ -1,0 +1,12 @@
+controllers:
+    resource:
+        path: ../src/Controller/
+        namespace: App\Controller
+    type: attribute
+calcul:
+    path: /calcul/{nb}
+    controller: App\Controller\MainController::indexter
+    defaults:
+        nb: 0
+    requirements:
+        nb: '100|[0-9]{1,2}'

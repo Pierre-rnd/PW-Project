@@ -1,0 +1,11 @@
+{% macro badge(texte, variante = 'info') %}
+ <span class="badge badge-{{ variante }}">{{ texte }}</span>
+{% endmacro %}
+
+{% macro competences(codes) %}
+    {% import _self as ui %}
+    {% set libelles = constant('App\\Controller\\FormController::COMPETENCES') %}
+    {% for code in codes %}
+        {{ ui.badge(libelles[code]|default(code), 'success') }}
+    {% endfor %}
+{% endmacro %}

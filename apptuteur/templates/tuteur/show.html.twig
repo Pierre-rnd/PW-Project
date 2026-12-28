@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+{% import 'macros/ui.html.twig' as ui %}
+
+{% block title %}Tuteur N°{{ tuteur.id }} – {{ parent() }}{% endblock %}
+
+{% block body %}
+    {% embed 'partials/_tuteur_card.html.twig' with {tuteur: tuteur} %}
+        {% block actions %}
+            <a class="btn" href="mailto:{{ tuteur.email }}">Contacter</a>
+        {% endblock %}
+    {% endembed %}
+
+    <h2>Étudiants encadrés</h2>
+
+    <ul>
+        {% for etudiant in tuteur.etudiants %}
+            <li>
+                {{ etudiant.prenom }} {{ etudiant.nom }} —
+                <strong>Sujet de stage :</strong>
+                {{ ui.badge(etudiant.sujet) }}
+            </li>
+        {% else %}
+            <li>Aucun étudiant pour ce tuteur</li>
+        {% endfor %}
+    </ul>
+
+    <a href="{{ path('tuteur_index') }}">Retour à la liste</a>
+
+{% endblock %}

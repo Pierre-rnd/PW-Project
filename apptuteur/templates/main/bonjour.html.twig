@@ -1,0 +1,12 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Bonjour – {{ parent() }}{% endblock %}
+
+{% block body %}
+    {% if nom == 'Inconnu' %}
+        <h1>Vous ne vous êtes pas présenté·e !</h1>
+    {% else %}
+        <h1>Ravi de vous rencontrer {{ nom }}</h1>
+    {% endif %}
+{% endblock %}

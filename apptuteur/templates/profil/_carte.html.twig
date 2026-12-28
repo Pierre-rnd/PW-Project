@@ -1,0 +1,13 @@
+<article class="profil-card">
+    <h2>{{ profil.pseudo ?? 'Profil sans pseudo' }}</h2>
+    <p><strong>Âge :</strong>
+        {% if profil.dateNaissance is not null %}
+            {{ profil.age }} ans
+        {% else %}
+            Non renseigné
+        {% endif %}
+    </p>
+    <p><strong>Ville :</strong> {{ profil.ville ?? '—' }}</p>
+    <a href="{{ path('profil_show', {id: profil.id}) }}">Voir</a>
+    <a href="{{ path('profil_modifier', {id: profil.id}) }}">Modifier</a>
+</article>
