@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Choisir un profil – {{ parent() }}{% endblock %}
+
+{% block body %}
+    <h1>Choisir un profil</h1>
+    <p>Connexion : aucun mot de passe demandé.</p>
+    <ul class="liste-connexion">
+        {% for profil in profils %}
+            <li>
+                {{ profil.pseudo }} ({{ profil.ville }})
+                <form method="post" action="{{ path('demo_choisir', {id: profil.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('demo_choisir') }}">
+                    <button type="submit">Utiliser ce profil</button>
+                </form>
+            </li>
+        {% else %}
+            <li>Aucun profil actif</li>
+        {% endfor %}
+    </ul>
+{% endblock %}
