@@ -38,6 +38,12 @@ class ChargerProfilsCommand extends Command
         ["Pixel35", "1995-11-03", "Rennes", "Jeux et cuisine."],
         ["Maree29", "2000-02-18", "Brest", "Musique et voile."],
         ["Escapade", "1993-08-21", "Quimper", "Voyages et lecture."],
+        ['Caramel', '2004-06-09', 'Quimper', 'Pâtisserie et séries.'],
+        ['Vinyle', '1979-12-02', 'Rennes', 'Rock des années 70 et brocantes.'],
+        ['Granit', '1990-04-25', 'Brest', 'Escalade et bricolage.'],
+        ['Bruyere', '2002-09-14', 'Rennes', 'Dessin et jardinage.'],
+        ['Boussole', '1997-03-19', 'Rennes', 'Course à pied et voyages en train.'],
+        ['Ecume', '1968-10-28', 'Brest', 'Natation et romans policiers.'],
         ];
         $repo = $this->em->getRepository(Profil::class);
         foreach ($donnees as [$pseudo, $date, $ville, $description]) {
