@@ -1,12 +1,19 @@
 {% extends 'base.html.twig' %}
-
+{% import 'macros/ui.html.twig' as ui %}
 {% block title %}Profil de {{ profil.pseudo ?? 'membre' }} – {{ parent() }}{% endblock %}
 
 {% block body %}
     <h1>Profil de {{ profil.pseudo ?? 'membre' }}</h1>
 
     {% include 'profil/_carte.html.twig' with {profil: profil} %}
-    {% if moi and moi.id != profil.id %}
+    {% if match %}
+        <p>{{ ui.badge('C\'est un match !', 'success') }}</p>
+    {% elseif envoye %}
+        <p>{{ ui.badge('Vous lui avez envoyé un coeur') }}</p>
+    {% elseif recu %}
+        <p>{{ ui.badge('Ce profil vous a envoyé un coeur', 'warning') }}</p>
+    {% endif %}
+    {% if moi and moi.id != profil.id and not envoye %}
         {% include 'profil/_bouton_coeur.html.twig' with {profil: profil} %}
     {% endif %}
     <h2>Description</h2>

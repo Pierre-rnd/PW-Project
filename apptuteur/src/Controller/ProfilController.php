@@ -9,6 +9,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Repository\CoeurRepository;
 
 class ProfilController extends AbstractController
 {
@@ -30,16 +31,25 @@ class ProfilController extends AbstractController
     }
 
     #[Route('/profils/{id<\d+>}', name: 'profil_show', methods: ['GET'])]
-    public function show(int $id, Request $request, ProfilRepository $repo): Response
+    public function show(int $id, Request $request, ProfilRepository $repo, CoeurRepository $coeurRepo): Response
     {
         $profil = $repo->find($id);
         if (!$profil) {
             throw $this->createNotFoundException('Profil introuvable');
         }
-
+        $moi = $this->profilCourant($request, $repo);
+        $envoye = false;
+        $recu = false;
+        if ($moi) {
+            $envoye = $coeurRepo->findOneBy(['emetteur' => $moi, 'destinataire' => $profil]) !== null;
+            $recu = $coeurRepo->findOneBy(['emetteur' => $profil, 'destinataire' => $moi]) !== null;
+        }
         return $this->render('profil/show.html.twig', [
             'profil' => $profil,
-            'moi' => $this->profilCourant($request, $repo),
+            'moi' => $moi,
+            'envoye' => $envoye,
+            'recu' => $recu,
+            'match' => $envoye && $recu,
         ]);
     }
     #[Route('/profils/nouveau', name: 'profil_nouveau', methods: ['GET','POST'])]
