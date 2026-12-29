@@ -37,6 +37,39 @@ class ProfilRepository extends ServiceEntityRepository
         return $qb->getQuery()->getResult();
     }
 
+    /**
+     * @return Profil[]
+     */
+    public function decouvrir(array $exclus, string $ville, ?int $ageMin, ?int $ageMax): array
+    {
+        $aujourdhui = new \DateTimeImmutable('today');
+
+        $qb = $this->createQueryBuilder('p')
+            ->andWhere('p.actif = :actif')
+            ->setParameter('actif', true)
+            ->andWhere('p.id NOT IN (:exclus)')
+            ->setParameter('exclus', $exclus)
+            ->orderBy('p.dateInscription', 'DESC');
+
+        if ($ville !== '') {
+            $qb->andWhere('p.ville = :ville')
+                ->setParameter('ville', $ville);
+        }
+
+        if ($ageMin !== null) {
+            $qb->andWhere('p.dateNaissance <= :neAvant')
+                ->setParameter('neAvant', $aujourdhui->modify("-{$ageMin} years"), Types::DATE_IMMUTABLE);
+        }
+
+        if ($ageMax !== null) {
+            $anneesMax = $ageMax + 1;
+            $qb->andWhere('p.dateNaissance > :neApres')
+                ->setParameter('neApres', $aujourdhui->modify("-{$anneesMax} years"), Types::DATE_IMMUTABLE);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
     //    /**
     //     * @return Profil[] Returns an array of Profil objects
     //     */
