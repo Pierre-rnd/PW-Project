@@ -143,6 +143,45 @@ class ProfilController extends AbstractController
             ]);
         }
     }
+
+    #[Route('/decouvrir', name: 'profil_decouvrir', methods: ['GET'])]
+    public function decouvrir(Request $request, ProfilRepository $repo, CoeurRepository $coeurRepo): Response
+    {
+        $p = $this->profilCourant($request, $repo);
+        if (!$p) {
+            $this->addFlash('error', 'Choisissez d\'abord un profil.');
+
+            return $this->redirectToRoute('demo_connexion');
+        }
+        $ville = trim($request->query->get('ville', ''));
+        $ageMin = trim($request->query->get('ageMin', ''));
+        $ageMax = trim($request->query->get('ageMax', ''));
+        $min = ctype_digit($ageMin) ? (int) $ageMin : null;
+        $max = ctype_digit($ageMax) ? (int) $ageMax : null;
+        $profils = [];
+        $erreur = null;
+        if (($min !== null && ($min < 18 || $min > 99)) || ($max !== null && ($max < 18 || $max > 99))) {
+            $erreur = 'Les âges doivent être compris entre 18 et 99 ans.';
+        } elseif ($min !== null && $max !== null && $min > $max) {
+            $erreur = 'L\'âge minimum ne peut pas dépasser l\'âge maximum.';
+        } else {
+            $exclus = [$p->getId()];
+            foreach ($coeurRepo->findBy(['emetteur' => $p]) as $coeur) {
+                $exclus[] = $coeur->getDestinataire()->getId();
+            }
+            $profils = $repo->decouvrir($exclus, $ville, $min, $max);
+        }
+        return $this->render('profil/decouvrir.html.twig', [
+            'profils' => $profils,
+            'erreur' => $erreur,
+            'criteres' => [
+                'ville' => $ville,
+                'ageMin' => $ageMin,
+                'ageMax' => $ageMax,
+            ],
+        ]);
+    }
+
     private function profilCourant(Request $request, ProfilRepository $repo): ?Profil
     {
     $id = $request->getSession()->get('profil_id');
