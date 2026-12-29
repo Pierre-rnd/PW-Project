@@ -15,7 +15,7 @@ class Coeur
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-    private ?Profil $emmetteur = null;
+    private ?Profil $emetteur = null;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
@@ -34,14 +34,14 @@ class Coeur
         return $this->id;
     }
 
-    public function getEmmetteur(): ?Profil
+    public function getEmetteur(): ?Profil
     {
-        return $this->emmetteur;
+        return $this->emetteur;
     }
 
-    public function setEmmetteur(?Profil $emmetteur): static
+    public function setEmetteur(?Profil $emetteur): static
     {
-        $this->emmetteur = $emmetteur;
+        $this->emetteur = $emetteur;
 
         return $this;
     }

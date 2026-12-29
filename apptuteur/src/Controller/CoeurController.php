@@ -44,19 +44,19 @@ class CoeurController extends AbstractController
             return $this->redirectToRoute('profil_show', ['id' => $id]);
         }
 
-        if ($coeurRepo->findOneBy(['emmetteur' => $moi, 'destinataire' => $cible])) {
+        if ($coeurRepo->findOneBy(['emetteur' => $moi, 'destinataire' => $cible])) {
             $this->addFlash('error', 'Vous avez déjà envoyé un coeur à ' . $cible->getPseudo() . '.');
 
             return $this->redirectToRoute('profil_show', ['id' => $id]);
         }
 
         $coeur = new Coeur();
-        $coeur->setEmmetteur($moi);
+        $coeur->setEmetteur($moi);
         $coeur->setDestinataire($cible);
         $em->persist($coeur);
         $em->flush();
 
-        if ($coeurRepo->findOneBy(['emmetteur' => $cible, 'destinataire' => $moi])) {
+        if ($coeurRepo->findOneBy(['emetteur' => $cible, 'destinataire' => $moi])) {
             $this->addFlash('success', 'C\'est un match avec ' . $cible->getPseudo() . ' !');
         } else {
             $this->addFlash('success', 'Coeur envoyé à ' . $cible->getPseudo() . '.');

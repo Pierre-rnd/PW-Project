@@ -27,6 +27,9 @@
                 <li><a href="{{ path('tuteur_index') }}">Tuteurs</a></li>
                 <li><a href="{{ path('sujet_index') }}">Sujets</a></li>
                 <li><a href="{{ path('profil_index') }}">Profils</a></li>
+                {% if app.session.get('profil_pseudo') %}
+                    <li><a href="{{ path('coeur_mes_coeurs') }}">Mes coeurs</a></li>
+                {% endif %}
             </ul>
 
             <div>

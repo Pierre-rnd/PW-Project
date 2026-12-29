@@ -10,7 +10,7 @@ use Doctrine\Migrations\AbstractMigration;
 /**
  * Auto-generated Migration: Please modify to your needs!
  */
-final class Version20261228143304 extends AbstractMigration
+final class Version20261229125038 extends AbstractMigration
 {
     public function getDescription(): string
     {
@@ -20,15 +20,15 @@ final class Version20261228143304 extends AbstractMigration
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
-        $this->addSql('CREATE TABLE coeur (id INT AUTO_INCREMENT NOT NULL, date_envoi DATETIME NOT NULL, emmetteur_id INT NOT NULL, destinataire_id INT NOT NULL, INDEX IDX_D9AA89BD6389A352 (emmetteur_id), INDEX IDX_D9AA89BDA4F84F6E (destinataire_id), PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4');
-        $this->addSql('ALTER TABLE coeur ADD CONSTRAINT FK_D9AA89BD6389A352 FOREIGN KEY (emmetteur_id) REFERENCES profil (id) ON DELETE CASCADE');
+        $this->addSql('CREATE TABLE coeur (id INT AUTO_INCREMENT NOT NULL, date_envoi DATETIME NOT NULL, emetteur_id INT NOT NULL, destinataire_id INT NOT NULL, INDEX IDX_D9AA89BD79E92E8C (emetteur_id), INDEX IDX_D9AA89BDA4F84F6E (destinataire_id), PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4');
+        $this->addSql('ALTER TABLE coeur ADD CONSTRAINT FK_D9AA89BD79E92E8C FOREIGN KEY (emetteur_id) REFERENCES profil (id) ON DELETE CASCADE');
         $this->addSql('ALTER TABLE coeur ADD CONSTRAINT FK_D9AA89BDA4F84F6E FOREIGN KEY (destinataire_id) REFERENCES profil (id) ON DELETE CASCADE');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE coeur DROP FOREIGN KEY FK_D9AA89BD6389A352');
+        $this->addSql('ALTER TABLE coeur DROP FOREIGN KEY FK_D9AA89BD79E92E8C');
         $this->addSql('ALTER TABLE coeur DROP FOREIGN KEY FK_D9AA89BDA4F84F6E');
         $this->addSql('DROP TABLE coeur');
     }
