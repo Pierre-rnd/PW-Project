@@ -20,17 +20,19 @@
         {% endif %}
     </head>
         <body>
+        {% set route = app.request.attributes.get('_route') %}
         <nav class="menu">
             <a class="menu-titre" href="{{ path('profil_index') }}">App Tuteur</a>
 
-            <ul>
-                <li><a href="{{ path('tuteur_index') }}">Tuteurs</a></li>
-                <li><a href="{{ path('sujet_index') }}">Sujets</a></li>
-                <li><a href="{{ path('profil_index') }}">Profils</a></li>
+          <ul>
+                <li><a href="{{ path('tuteur_index') }}" class="{{ route == 'tuteur_index' ? 'actif' : '' }}">Tuteurs</a></li>
+                <li><a href="{{ path('sujet_index') }}" class="{{ route == 'sujet_index' ? 'actif' : '' }}">Sujets</a></li>
+                <li><a href="{{ path('profil_index') }}" class="{{ route == 'profil_index' ? 'actif' : '' }}">Profils</a></li>
                 {% if app.session.get('profil_pseudo') %}
-                    <li><a href="{{ path('profil_decouvrir') }}">Découvrir</a></li>
-                    <li><a href="{{ path('coeur_mes_coeurs') }}">Mes coeurs</a></li>
+                    <li><a href="{{ path('profil_decouvrir') }}" class="{{ route == 'profil_decouvrir' ? 'actif' : '' }}">Découvrir</a></li>
+                    <li><a href="{{ path('coeur_mes_coeurs') }}" class="{{ route == 'coeur_mes_coeurs' ? 'actif' : '' }}">Mes coeurs</a></li>
                 {% endif %}
+                <li><a href="{{ path('stats_index') }}" class="{{ route == 'stats_index' ? 'actif' : '' }}">Statistiques</a></li>
             </ul>
 
             <div>
