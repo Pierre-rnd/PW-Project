@@ -18,10 +18,13 @@ class CoeurRepository extends ServiceEntityRepository
     }
 
     /**
+     * Renvoie les coeurs envoyés par $moi qui ont reçu un coeur en retour.
+     *
      * @return Coeur[]
      */
     public function findMatchs(Profil $moi): array
     {
+        // c = coeur envoyé par $moi, r = coeur envoyé en retour par l'autre profil
         return $this->createQueryBuilder('c')
             ->innerJoin(Coeur::class, 'r', 'WITH',
                 'r.emetteur = c.destinataire AND r.destinataire = c.emetteur')
@@ -32,6 +35,12 @@ class CoeurRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    /**
+     * Renvoie les profils qui ont reçu le plus de coeurs.
+     * À égalité, ils sont classés par pseudo.
+     *
+     * @return array liste de lignes ['pseudo' => ..., 'nombre' => ...]
+     */
     public function lesPlusAimes(int $limite = 3): array
     {
         return $this->createQueryBuilder('c')

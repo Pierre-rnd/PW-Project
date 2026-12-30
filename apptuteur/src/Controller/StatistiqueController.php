@@ -10,6 +10,9 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class StatistiqueController extends AbstractController
 {
+    /**
+     * Affiche les statistiques du site. Les calculs sont faits en SQL dans les repositories.
+     */
     #[Route('/statistiques', name: 'stats_index', methods: ['GET'])]
     public function index(ProfilRepository $profilRepo, CoeurRepository $coeurRepo): Response
     {

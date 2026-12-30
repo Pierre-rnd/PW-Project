@@ -10,6 +10,9 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class SessionController extends AbstractController
 {
+    /**
+     * Affiche la liste des profils actifs que l'on peut choisir.
+     */
     #[Route('/demo/connexion', name: 'demo_connexion', methods: ['GET'])]
     public function connexion(ProfilRepository $repo): Response
     {
@@ -18,6 +21,10 @@ class SessionController extends AbstractController
         ]);
     }
 
+    /**
+     * Enregistre le profil choisi dans la session.
+     * Ce n'est pas une vraie connexion : il n'y a pas de mot de passe, c'est une démo.
+     */
     #[Route('/demo/connexion/{id<\d+>}', name: 'demo_choisir', methods: ['POST'])]
     public function choisir(int $id, Request $request, ProfilRepository $repo): Response
     {
@@ -30,6 +37,7 @@ class SessionController extends AbstractController
             throw $this->createNotFoundException('Profil introuvable');
         }
 
+        // On garde seulement l'id et le pseudo (affiché dans le menu), pas l'objet Profil
         $session = $request->getSession();
         $session->set('profil_id', $profil->getId());
         $session->set('profil_pseudo', $profil->getPseudo());
@@ -39,6 +47,9 @@ class SessionController extends AbstractController
         return $this->redirectToRoute('profil_index');
     }
 
+    /**
+     * Quitte le profil courant en le retirant de la session.
+     */
     #[Route('/demo/deconnexion', name: 'demo_deconnexion', methods: ['POST'])]
     public function deconnexion(Request $request): Response
     {

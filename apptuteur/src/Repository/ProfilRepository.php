@@ -38,6 +38,9 @@ class ProfilRepository extends ServiceEntityRepository
     }
 
     /**
+     * Renvoie les profils actifs qui ne sont pas dans $exclus (liste d'ids),
+     * du plus récent au plus ancien. Un âge à null n'est pas filtré.
+     *
      * @return Profil[]
      */
     public function decouvrir(array $exclus, string $ville, ?int $ageMin, ?int $ageMax): array
@@ -56,11 +59,13 @@ class ProfilRepository extends ServiceEntityRepository
                 ->setParameter('ville', $ville);
         }
 
+        // Avoir au moins 25 ans = être né au plus tard il y a 25 ans jour pour jour
         if ($ageMin !== null) {
             $qb->andWhere('p.dateNaissance <= :neAvant')
                 ->setParameter('neAvant', $aujourdhui->modify("-{$ageMin} years"), Types::DATE_IMMUTABLE);
         }
 
+        // Avoir au plus 30 ans = ne pas avoir encore 31 ans, d'où le + 1
         if ($ageMax !== null) {
             $anneesMax = $ageMax + 1;
             $qb->andWhere('p.dateNaissance > :neApres')
@@ -70,6 +75,11 @@ class ProfilRepository extends ServiceEntityRepository
         return $qb->getQuery()->getResult();
     }
 
+    /**
+     * Compte les profils actifs de chaque ville, de la plus à la moins représentée.
+     *
+     * @return array liste de lignes ['ville' => ..., 'nombre' => ...]
+     */
     public function compterParVille(): array
     {
         return $this->createQueryBuilder('p')

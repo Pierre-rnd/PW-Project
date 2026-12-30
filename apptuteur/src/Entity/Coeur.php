@@ -5,6 +5,10 @@ namespace App\Entity;
 use App\Repository\CoeurRepository;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * Un coeur envoyé par un profil (émetteur) à un autre (destinataire).
+ * Si l'un des deux profils est supprimé, le coeur l'est aussi (CASCADE).
+ */
 #[ORM\Entity(repositoryClass: CoeurRepository::class)]
 class Coeur
 {
@@ -24,6 +28,9 @@ class Coeur
     #[ORM\Column]
     private ?\DateTimeImmutable $dateEnvoi = null;
 
+    /**
+     * La date d'envoi est celle de la création du coeur.
+     */
     public function __construct()
     {
         $this->dateEnvoi = new \DateTimeImmutable();

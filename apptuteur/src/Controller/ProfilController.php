@@ -30,6 +30,9 @@ class ProfilController extends AbstractController
         ]);
     }
 
+    /**
+     * Affiche un profil et les coeurs échangés avec le profil courant.
+     */
     #[Route('/profils/{id<\d+>}', name: 'profil_show', methods: ['GET'])]
     public function show(int $id, Request $request, ProfilRepository $repo, CoeurRepository $coeurRepo): Response
     {
@@ -38,6 +41,7 @@ class ProfilController extends AbstractController
             throw $this->createNotFoundException('Profil introuvable');
         }
         $moi = $this->profilCourant($request, $repo);
+        // Sans profil choisi, il n'y a ni coeur envoyé ni coeur reçu
         $envoye = false;
         $recu = false;
         if ($moi) {
@@ -49,6 +53,7 @@ class ProfilController extends AbstractController
             'moi' => $moi,
             'envoye' => $envoye,
             'recu' => $recu,
+            // Il y a match quand le coeur existe dans les deux sens
             'match' => $envoye && $recu,
         ]);
     }
@@ -144,6 +149,10 @@ class ProfilController extends AbstractController
         }
     }
 
+    /**
+     * Propose les profils auxquels le profil courant n'a pas encore envoyé de coeur,
+     * avec des filtres facultatifs sur la ville et l'âge.
+     */
     #[Route('/decouvrir', name: 'profil_decouvrir', methods: ['GET'])]
     public function decouvrir(Request $request, ProfilRepository $repo, CoeurRepository $coeurRepo): Response
     {
@@ -156,6 +165,7 @@ class ProfilController extends AbstractController
         $ville = trim($request->query->get('ville', ''));
         $ageMin = trim($request->query->get('ageMin', ''));
         $ageMax = trim($request->query->get('ageMax', ''));
+        // Un âge vide ou qui n'est pas un nombre entier est ignoré (null = pas de filtre)
         $min = ctype_digit($ageMin) ? (int) $ageMin : null;
         $max = ctype_digit($ageMax) ? (int) $ageMax : null;
         $profils = [];
@@ -165,6 +175,7 @@ class ProfilController extends AbstractController
         } elseif ($min !== null && $max !== null && $min > $max) {
             $erreur = 'L\'âge minimum ne peut pas dépasser l\'âge maximum.';
         } else {
+            // On exclut son propre profil et ceux qui ont déjà reçu un coeur de sa part
             $exclus = [$p->getId()];
             foreach ($coeurRepo->findBy(['emetteur' => $p]) as $coeur) {
                 $exclus[] = $coeur->getDestinataire()->getId();
@@ -174,6 +185,7 @@ class ProfilController extends AbstractController
         return $this->render('profil/decouvrir.html.twig', [
             'profils' => $profils,
             'erreur' => $erreur,
+            // On renvoie les critères pour garder le formulaire rempli
             'criteres' => [
                 'ville' => $ville,
                 'ageMin' => $ageMin,
@@ -182,6 +194,10 @@ class ProfilController extends AbstractController
         ]);
     }
 
+    /**
+     * Renvoie le profil choisi dans la session, ou null si aucun profil n'est choisi
+     * ou si le profil a été supprimé ou désactivé entre-temps.
+     */
     private function profilCourant(Request $request, ProfilRepository $repo): ?Profil
     {
     $id = $request->getSession()->get('profil_id');

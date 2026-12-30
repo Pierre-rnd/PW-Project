@@ -14,6 +14,10 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class CoeurController extends AbstractController
 {
+    /**
+     * Envoie un coeur du profil courant vers le profil {id}.
+     * En POST car l'action modifie la base de données.
+     */
     #[Route('/profils/{id<\d+>}/coeur', name: 'coeur_envoyer', methods: ['POST'])]
     public function envoyer(
         int $id,
@@ -38,24 +42,28 @@ class CoeurController extends AbstractController
             throw $this->createNotFoundException('Profil introuvable');
         }
 
+        // On ne peut pas s'envoyer un coeur à soi-même
         if ($cible->getId() === $moi->getId()) {
             $this->addFlash('error', 'Vous ne pouvez pas vous envoyer un coeur.');
 
             return $this->redirectToRoute('profil_show', ['id' => $id]);
         }
 
+        // Un seul coeur possible vers le même profil
         if ($coeurRepo->findOneBy(['emetteur' => $moi, 'destinataire' => $cible])) {
             $this->addFlash('error', 'Vous avez déjà envoyé un coeur à ' . $cible->getPseudo() . '.');
 
             return $this->redirectToRoute('profil_show', ['id' => $id]);
         }
 
+        // La date d'envoi est remplie par le constructeur de Coeur
         $coeur = new Coeur();
         $coeur->setEmetteur($moi);
         $coeur->setDestinataire($cible);
         $em->persist($coeur);
         $em->flush();
 
+        // Si l'autre profil nous a déjà envoyé un coeur, c'est un match
         if ($coeurRepo->findOneBy(['emetteur' => $cible, 'destinataire' => $moi])) {
             $this->addFlash('success', 'C\'est un match avec ' . $cible->getPseudo() . ' !');
         } else {
@@ -65,6 +73,9 @@ class CoeurController extends AbstractController
         return $this->redirectToRoute('profil_show', ['id' => $id]);
     }
 
+    /**
+     * Affiche les matchs, les coeurs envoyés et les coeurs reçus du profil courant.
+     */
     #[Route('/mes-coeurs', name: 'coeur_mes_coeurs', methods: ['GET'])]
     public function mesCoeurs(Request $request, ProfilRepository $profilRepo, CoeurRepository $coeurRepo): Response
     {
@@ -80,6 +91,9 @@ class CoeurController extends AbstractController
         ]);
     }
 
+    /**
+     * Retire un coeur envoyé. Ici {id} est l'id du coeur, pas celui du profil.
+     */
     #[Route('/coeurs/{id<\d+>}/retirer', name: 'coeur_retirer', methods: ['POST'])]
     public function retirer(
         int $id,
@@ -96,6 +110,8 @@ class CoeurController extends AbstractController
             throw $this->createNotFoundException('Coeur introuvable');
         }
         $p = $this->profilCourant($request, $profilRepo);
+        // Seul l'émetteur peut retirer son coeur : cacher le bouton ne suffit pas,
+        // car on peut envoyer la requête avec un autre id
         if (!$p || $coeur->getEmetteur()->getId() !== $p->getId()) {
             throw $this->createAccessDeniedException('Ce coeur ne vous appartient pas');
         }
@@ -105,6 +121,10 @@ class CoeurController extends AbstractController
         return $this->redirectToRoute('coeur_mes_coeurs');
     }
 
+    /**
+     * Renvoie le profil choisi dans la session, ou null si aucun profil n'est choisi
+     * ou si le profil a été supprimé ou désactivé entre-temps.
+     */
     private function profilCourant(Request $request, ProfilRepository $repo): ?Profil
     {
         $id = $request->getSession()->get('profil_id');
