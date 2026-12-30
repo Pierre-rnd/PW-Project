@@ -8,6 +8,9 @@
         {% endif %}
     </p>
     <p><strong>Ville :</strong> {{ profil.ville ?? '—' }}</p>
+    {% if profil.description %}
+        <p>{{ profil.description|slice(0, 80) }}{{ profil.description|length > 80 ? '...' : '' }}</p>
+    {% endif %}
     <a href="{{ path('profil_show', {id: profil.id}) }}">Voir</a>
     <a href="{{ path('profil_modifier', {id: profil.id}) }}">Modifier</a>
 </article>
