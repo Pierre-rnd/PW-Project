@@ -23,10 +23,8 @@ Pour voir un match : choisir Lune29, envoyer un coeur à Pixel35, changer de pro
 ## Choix
 
 - **Connexion** : elle est simulée, sans mot de passe. Seuls l'identifiant et le pseudo sont gardés en session, et le profil est relu en base à chaque requête.
-- **Coeurs en double** : ils sont refusés dans le contrôleur, pour afficher un message clair, et par une contrainte unique en base.
 - **Suppression d'un profil** : ses coeurs sont supprimés avec lui (`onDelete: CASCADE`).
 - **Découvrir** : les âges doivent être compris entre 18 et 99 ans. Un âge qui n'est pas un nombre est ignoré.
-- **Formulaire de profil** : la date de naissance est vérifiée et les mineurs sont refusés.
 - **Menu** : « Découvrir » et « Mes coeurs » apparaissent seulement quand un profil est choisi.
 
 ## Routes
